@@ -6,11 +6,11 @@ import { TextInputComponent } from './components/text-input/text-input.component
 
 @NgModule({
   declarations: [
-    App,
-    TextInputComponent
+    App
   ],
   imports: [
-    BrowserModule
+    BrowserModule,
+    TextInputComponent
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),
