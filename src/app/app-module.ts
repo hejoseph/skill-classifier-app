@@ -2,10 +2,12 @@ import { NgModule, provideBrowserGlobalErrorListeners, provideZonelessChangeDete
 import { BrowserModule } from '@angular/platform-browser';
 
 import { App } from './app';
+import { TextInputComponent } from './components/text-input/text-input.component';
 
 @NgModule({
   declarations: [
-    App
+    App,
+    TextInputComponent
   ],
   imports: [
     BrowserModule
