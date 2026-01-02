@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { StorageService, AppSettings } from '../../services/storage.service';
@@ -11,7 +11,7 @@ import { OpenRouterService } from '../../services/openrouter.service';
   templateUrl: './settings-modal.component.html',
   styleUrls: ['./settings-modal.component.scss']
 })
-export class SettingsModalComponent {
+export class SettingsModalComponent implements OnChanges {
   @Input() isOpen = false;
   @Output() closeModal = new EventEmitter<void>();
   @Output() settingsSaved = new EventEmitter<AppSettings>();
@@ -47,8 +47,11 @@ export class SettingsModalComponent {
     private openRouterService: OpenRouterService
   ) {}
 
-  async ngOnInit() {
-    await this.loadSettings();
+  async ngOnChanges(changes: SimpleChanges) {
+    // Load settings whenever the modal is opened
+    if (changes['isOpen'] && changes['isOpen'].currentValue === true) {
+      await this.loadSettings();
+    }
   }
 
   async loadSettings() {
