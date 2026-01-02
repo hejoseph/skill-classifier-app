@@ -82,6 +82,21 @@ export class Classification {
     await this.saveDictionaryToStorage();
   }
 
+  async removeCategory(categoryToRemove: string) {
+    const current = this.dictionary();
+    const updated: ClassificationDictionary = {};
+    
+    // Keep only skills that don't belong to the category being removed
+    Object.entries(current).forEach(([skill, category]) => {
+      if (category.toLowerCase() !== categoryToRemove.toLowerCase()) {
+        updated[skill] = category;
+      }
+    });
+    
+    this.dictionary.set(updated);
+    await this.saveDictionaryToStorage();
+  }
+
   private async loadDictionaryFromStorage() {
     try {
       const loadedDictionary = await this.storageService.loadDictionary();

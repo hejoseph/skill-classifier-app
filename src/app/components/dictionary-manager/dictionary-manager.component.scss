@@ -113,13 +113,43 @@
         margin-bottom: 1rem;
         overflow: hidden;
 
-        .category-title {
+        .category-header {
           background: #e9ecef;
           padding: 0.75rem 1rem;
-          margin: 0;
-          color: #495057;
-          font-size: 1rem;
-          font-weight: 600;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 1px solid #dee2e6;
+
+          .category-title {
+            margin: 0;
+            color: #495057;
+            font-size: 1rem;
+            font-weight: 600;
+          }
+
+          .remove-category-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+
+            &:hover:not(:disabled) {
+              background: #c82333;
+            }
+
+            &:disabled {
+              background: #6c757d;
+              cursor: not-allowed;
+              opacity: 0.6;
+            }
+          }
         }
 
         .skills-in-category {
@@ -149,8 +179,13 @@
               border-radius: 3px;
               font-size: 0.7rem;
 
-              &:hover {
+              &:hover:not(:disabled) {
                 background: #f8f9fa;
+              }
+
+              &:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
               }
             }
           }

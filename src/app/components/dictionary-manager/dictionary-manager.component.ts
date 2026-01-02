@@ -50,6 +50,17 @@ export class DictionaryManagerComponent {
     await this.classification.clearDictionary();
   }
 
+  async removeCategory(category: string) {
+    if (confirm(`Are you sure you want to delete the entire "${category}" category and all its skills?`)) {
+      this.isLoading.set(true);
+      try {
+        await this.classification.removeCategory(category);
+      } finally {
+        this.isLoading.set(false);
+      }
+    }
+  }
+
   getCategoryGroups() {
     const dict = this.getDictionary();
     const groups: { [category: string]: string[] } = {};
