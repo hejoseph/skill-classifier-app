@@ -15,7 +15,7 @@ export interface AppSettings {
 })
 export class StorageService {
   private dbName = 'SkillClassifierDB';
-  private dbVersion = 2;
+  private dbVersion = 3;
   private storeName = 'skillDictionary';
   private settingsStoreName = 'appSettings';
   private db: IDBDatabase | null = null;
