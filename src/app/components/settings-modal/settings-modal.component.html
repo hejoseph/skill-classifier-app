@@ -1,0 +1,143 @@
+<!-- Settings Modal -->
+<div 
+  *ngIf="isOpen" 
+  class="modal-overlay"
+  (click)="onBackdropClick($event)"
+>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>⚙️ Settings</h2>
+      <button class="close-button" (click)="close()" aria-label="Close settings">×</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- API Key Section -->
+      <div class="form-section">
+        <h3>🔑 OpenRouter API Configuration</h3>
+        
+        <div class="form-group">
+          <label for="apiKey">API Key *</label>
+          <div class="api-key-input-group">
+            <input
+              id="apiKey"
+              [type]="showApiKey() ? 'text' : 'password'"
+              [(ngModel)]="apiKey"
+              [value]="apiKey()"
+              (input)="apiKey.set($any($event.target).value)"
+              placeholder="Enter your OpenRouter API key"
+              class="api-key-input"
+              autocomplete="off"
+            />
+            <button 
+              type="button"
+              class="toggle-visibility-btn"
+              (click)="toggleApiKeyVisibility()"
+              [attr.aria-label]="showApiKey() ? 'Hide API key' : 'Show API key'"
+            >
+              {{ showApiKey() ? '👁️' : '👁️‍🗨️' }}
+            </button>
+          </div>
+          <small class="form-help">
+            Get your API key from <a href="https://openrouter.ai/keys" target="_blank">OpenRouter</a>
+          </small>
+        </div>
+
+        <div class="form-group">
+          <button 
+            type="button"
+            class="test-button"
+            (click)="testApiKey()"
+            [disabled]="isTestingApiKey() || !apiKey().trim()"
+          >
+            <span *ngIf="isTestingApiKey()">🔄 Testing...</span>
+            <span *ngIf="!isTestingApiKey()">🧪 Test API Key</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Model Selection -->
+      <div class="form-section">
+        <h3>🤖 AI Model Configuration</h3>
+        
+        <div class="form-group">
+          <label for="model">Preferred Model</label>
+          <select
+            id="model"
+            [(ngModel)]="preferredModel"
+            [value]="preferredModel()"
+            (change)="preferredModel.set($any($event.target).value)"
+            class="model-select"
+          >
+            <option *ngFor="let model of availableModels" [value]="model.value">
+              {{ model.label }}
+            </option>
+          </select>
+          <small class="form-help">
+            Different models have varying costs and capabilities
+          </small>
+        </div>
+      </div>
+
+      <!-- Auto-Classification -->
+      <div class="form-section">
+        <h3>⚡ Automation Settings</h3>
+        
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              [(ngModel)]="autoClassify"
+              [checked]="autoClassify()"
+              (change)="autoClassify.set($any($event.target).checked)"
+            />
+            <span class="checkbox-text">
+              Enable automatic classification for uncategorized skills
+            </span>
+          </label>
+          <small class="form-help">
+            When enabled, uncategorized skills will be automatically sent to AI for classification
+          </small>
+        </div>
+      </div>
+
+      <!-- Status Messages -->
+      <div *ngIf="testResult()" class="status-message" [class.success]="testResult()?.success" [class.error]="!testResult()?.success">
+        <span *ngIf="testResult()?.success">✅</span>
+        <span *ngIf="!testResult()?.success">❌</span>
+        {{ testResult()?.message }}
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="button-group">
+        <button 
+          type="button"
+          class="clear-button"
+          (click)="clearSettings()"
+        >
+          🗑️ Clear Settings
+        </button>
+        
+        <div class="primary-buttons">
+          <button 
+            type="button"
+            class="cancel-button"
+            (click)="close()"
+          >
+            Cancel
+          </button>
+          
+          <button 
+            type="button"
+            class="save-button"
+            (click)="saveSettings()"
+            [disabled]="isSaving() || !apiKey().trim()"
+          >
+            <span *ngIf="isSaving()">💾 Saving...</span>
+            <span *ngIf="!isSaving()">💾 Save Settings</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
