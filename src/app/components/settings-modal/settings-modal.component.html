@@ -63,9 +63,8 @@
           <label for="model">Preferred Model</label>
           <select
             id="model"
-            [(ngModel)]="preferredModel"
             [value]="preferredModel()"
-            (change)="preferredModel.set($any($event.target).value)"
+            (change)="onModelSelectionChange($any($event.target).value)"
             class="model-select"
           >
             <option *ngFor="let model of availableModels" [value]="model.value">
@@ -74,6 +73,23 @@
           </select>
           <small class="form-help">
             Different models have varying costs and capabilities
+          </small>
+        </div>
+
+        <!-- Custom Model Input -->
+        <div *ngIf="isCustomModel()" class="form-group">
+          <label for="customModel">Custom Model Name</label>
+          <input
+            id="customModel"
+            type="text"
+            [(ngModel)]="customModelName"
+            [value]="customModelName()"
+            (input)="customModelName.set($any($event.target).value)"
+            placeholder="e.g., anthropic/claude-3-opus, google/gemini-pro"
+            class="custom-model-input"
+          />
+          <small class="form-help">
+            Enter the exact model name as listed in <a href="https://openrouter.ai/models" target="_blank">OpenRouter's model list</a>
           </small>
         </div>
       </div>

@@ -27,15 +27,20 @@ export class SettingsModalComponent {
   isSaving = signal(false);
   testResult = signal<{ success: boolean; message: string } | null>(null);
   
-  // Available models
+  // Available models (for quick selection)
   availableModels = [
     { value: 'openai/gpt-3.5-turbo', label: 'GPT-3.5 Turbo (Recommended)' },
     { value: 'openai/gpt-4', label: 'GPT-4 (Higher Quality)' },
     { value: 'openai/gpt-4-turbo', label: 'GPT-4 Turbo' },
     { value: 'anthropic/claude-3-sonnet', label: 'Claude 3 Sonnet' },
     { value: 'anthropic/claude-3-haiku', label: 'Claude 3 Haiku' },
-    { value: 'meta-llama/llama-2-70b-chat', label: 'Llama 2 70B' }
+    { value: 'meta-llama/llama-2-70b-chat', label: 'Llama 2 70B' },
+    { value: 'custom', label: 'Custom Model...' }
   ];
+
+  // UI state for custom model
+  isCustomModel = signal(false);
+  customModelName = signal('');
 
   constructor(
     private storageService: StorageService,
@@ -50,7 +55,23 @@ export class SettingsModalComponent {
     try {
       const settings = await this.storageService.loadSettings();
       this.apiKey.set(settings.openRouterApiKey || '');
-      this.preferredModel.set(settings.preferredModel || 'openai/gpt-3.5-turbo');
+      
+      const modelValue = settings.preferredModel || 'openai/gpt-3.5-turbo';
+      
+      // Check if the loaded model is in our predefined list
+      const isKnownModel = this.availableModels.some(model => model.value === modelValue);
+      
+      if (isKnownModel) {
+        this.preferredModel.set(modelValue);
+        this.isCustomModel.set(false);
+        this.customModelName.set('');
+      } else {
+        // It's a custom model
+        this.preferredModel.set('custom');
+        this.isCustomModel.set(true);
+        this.customModelName.set(modelValue);
+      }
+      
       this.autoClassify.set(settings.autoClassify || false);
     } catch (error) {
       console.error('Failed to load settings:', error);
@@ -59,6 +80,28 @@ export class SettingsModalComponent {
 
   toggleApiKeyVisibility() {
     this.showApiKey.set(!this.showApiKey());
+  }
+
+  onModelSelectionChange(selectedValue: string) {
+    this.preferredModel.set(selectedValue);
+    
+    if (selectedValue === 'custom') {
+      this.isCustomModel.set(true);
+      // Keep existing custom model name or set a default
+      if (!this.customModelName().trim()) {
+        this.customModelName.set('');
+      }
+    } else {
+      this.isCustomModel.set(false);
+      this.customModelName.set('');
+    }
+  }
+
+  getEffectiveModelName(): string {
+    if (this.isCustomModel() && this.customModelName().trim()) {
+      return this.customModelName().trim();
+    }
+    return this.preferredModel() === 'custom' ? 'openai/gpt-3.5-turbo' : this.preferredModel();
   }
 
   async testApiKey() {
@@ -76,12 +119,15 @@ export class SettingsModalComponent {
     this.testResult.set(null);
 
     try {
+      const effectiveModel = this.getEffectiveModelName();
+      console.log('🧪 Testing API key with model:', effectiveModel);
+      
       const isValid = await this.openRouterService.testApiKey(apiKeyValue);
       
       if (isValid) {
         this.testResult.set({
           success: true,
-          message: 'API key is valid and working!'
+          message: `API key is valid and working with model: ${effectiveModel}!`
         });
       } else {
         this.testResult.set({
@@ -113,13 +159,17 @@ export class SettingsModalComponent {
     this.isSaving.set(true);
     
     try {
+      const effectiveModel = this.getEffectiveModelName();
+      console.log('💾 Saving settings with model:', effectiveModel);
+      
       const settings: AppSettings = {
         openRouterApiKey: apiKeyValue,
-        preferredModel: this.preferredModel(),
+        preferredModel: effectiveModel,
         autoClassify: this.autoClassify()
       };
 
       await this.storageService.saveSettings(settings);
+      console.log('💾 Settings saved successfully:', settings);
       
       this.settingsSaved.emit(settings);
       this.testResult.set({

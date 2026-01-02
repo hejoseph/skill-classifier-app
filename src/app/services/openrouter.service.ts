@@ -53,11 +53,29 @@ export class OpenRouterService {
 
     const prompt = this.buildClassificationPrompt(request.skills, request.categories);
     
+    console.log('🚀 OpenRouter Classification Request:', {
+      model: model,
+      skillCount: request.skills.length,
+      skills: request.skills,
+      categories: request.categories,
+      promptLength: prompt.length
+    });
+    
     try {
       const response = await this.makeApiRequest(prompt, apiKey, model);
-      return this.parseClassificationResponse(response, request.skills, request.categories);
+      console.log('✅ OpenRouter API Response received:', {
+        id: response.id,
+        choices: response.choices?.length || 0,
+        usage: response.usage,
+        finishReason: response.choices?.[0]?.finish_reason
+      });
+      
+      const result = this.parseClassificationResponse(response, request.skills, request.categories);
+      console.log('✅ Parsed Classification Result:', result);
+      
+      return result;
     } catch (error) {
-      console.error('OpenRouter API error:', error);
+      console.error('❌ OpenRouter API error:', error);
       throw this.handleApiError(error);
     }
   }
@@ -100,23 +118,56 @@ Classify these skills:`;
       max_tokens: 1000
     };
 
+    const headers = {
+      'Authorization': `Bearer ${apiKey.substring(0, 8)}...${apiKey.substring(apiKey.length - 4)}`, // Masked for logging
+      'Content-Type': 'application/json',
+      'HTTP-Referer': window.location.origin,
+      'X-Title': 'Skill Classifier App'
+    };
+
+    console.log('📤 OpenRouter API Request Details:', {
+      url: this.apiUrl,
+      method: 'POST',
+      headers: headers,
+      body: {
+        model: requestBody.model,
+        messages: [{
+          role: requestBody.messages[0].role,
+          content: requestBody.messages[0].content.substring(0, 200) + '...' // Truncated for readability
+        }],
+        response_format: requestBody.response_format,
+        temperature: requestBody.temperature,
+        max_tokens: requestBody.max_tokens
+      }
+    });
+
+    console.log('📝 Full Prompt Being Sent:', requestBody.messages[0].content);
+
+    const actualHeaders = {
+      'Authorization': `Bearer ${apiKey}`, // Use real key for actual request
+      'Content-Type': 'application/json',
+      'HTTP-Referer': window.location.origin,
+      'X-Title': 'Skill Classifier App'
+    };
+
     const response = await fetch(this.apiUrl, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': window.location.origin,
-        'X-Title': 'Skill Classifier App'
-      },
+      headers: actualHeaders,
       body: JSON.stringify(requestBody)
     });
 
+    console.log('📥 Raw API Response Status:', response.status, response.statusText);
+
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      console.error('❌ API Error Response:', errorData);
       throw new Error(`API request failed: ${response.status} - ${errorData.error?.message || response.statusText}`);
     }
 
-    return await response.json();
+    const jsonResponse = await response.json();
+    console.log('📥 Raw API Response JSON:', jsonResponse);
+    
+    return jsonResponse;
   }
 
   private parseClassificationResponse(
