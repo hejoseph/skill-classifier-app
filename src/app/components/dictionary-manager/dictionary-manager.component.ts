@@ -14,6 +14,9 @@ export class DictionaryManagerComponent {
   newSkill = signal('');
   newCategory = signal('');
   isLoading = signal(false);
+  isEditMode = signal(false);
+  editText = signal('');
+  editError = signal('');
 
   constructor(private classification: Classification) {}
 
@@ -73,5 +76,101 @@ export class DictionaryManagerComponent {
     });
     
     return Object.entries(groups).map(([category, skills]) => ({ category, skills }));
+  }
+
+  toggleEditMode() {
+    if (this.isEditMode()) {
+      // Exit edit mode - save changes
+      this.saveTextEdits();
+    } else {
+      // Enter edit mode - convert dictionary to text
+      this.enterEditMode();
+    }
+  }
+
+  private enterEditMode() {
+    const categoryGroups = this.getCategoryGroups();
+    const textLines = categoryGroups.map(group => 
+      `${group.category}: ${group.skills.join(', ')}`
+    );
+    
+    this.editText.set(textLines.join('\n'));
+    this.editError.set('');
+    this.isEditMode.set(true);
+  }
+
+  private async saveTextEdits() {
+    const text = this.editText().trim();
+    
+    if (!text) {
+      // Empty text = clear dictionary
+      await this.classification.clearDictionary();
+      this.isEditMode.set(false);
+      return;
+    }
+
+    try {
+      const newDictionary = this.parseEditText(text);
+      
+      // Clear existing dictionary and rebuild from text
+      await this.classification.clearDictionary();
+      
+      // Add all entries from parsed text
+      for (const [skill, category] of Object.entries(newDictionary)) {
+        await this.classification.addToDictionary(skill, category);
+      }
+      
+      this.editError.set('');
+      this.isEditMode.set(false);
+    } catch (error) {
+      this.editError.set(error instanceof Error ? error.message : 'Invalid format');
+    }
+  }
+
+  private parseEditText(text: string): { [skill: string]: string } {
+    const dictionary: { [skill: string]: string } = {};
+    const lines = text.split('\n').filter(line => line.trim());
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      
+      const colonIndex = line.indexOf(':');
+      if (colonIndex === -1) {
+        throw new Error(`Line ${i + 1}: Missing ':' separator. Format should be "Category: skill1, skill2"`);
+      }
+      
+      const category = line.substring(0, colonIndex).trim();
+      const skillsText = line.substring(colonIndex + 1).trim();
+      
+      if (!category) {
+        throw new Error(`Line ${i + 1}: Category name is required before ':'`);
+      }
+      
+      if (!skillsText) {
+        throw new Error(`Line ${i + 1}: At least one skill is required after ':'`);
+      }
+      
+      const skills = skillsText.split(',').map(s => s.trim()).filter(s => s);
+      
+      if (skills.length === 0) {
+        throw new Error(`Line ${i + 1}: No valid skills found after ':'`);
+      }
+      
+      // Add each skill to dictionary
+      skills.forEach(skill => {
+        if (dictionary[skill.toLowerCase()]) {
+          throw new Error(`Line ${i + 1}: Skill "${skill}" is already defined in category "${dictionary[skill.toLowerCase()]}"`);
+        }
+        dictionary[skill.toLowerCase()] = category;
+      });
+    }
+    
+    return dictionary;
+  }
+
+  cancelEdit() {
+    this.isEditMode.set(false);
+    this.editError.set('');
   }
 }

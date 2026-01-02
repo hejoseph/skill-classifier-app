@@ -90,17 +90,42 @@
         font-size: 1.1rem;
       }
 
-      .clear-all-btn {
-        background: #dc3545;
-        color: white;
-        border: none;
-        padding: 0.4rem 0.8rem;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 0.8rem;
+      .header-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
 
-        &:hover {
-          background: #c82333;
+        .edit-mode-btn {
+          background: #007bff;
+          color: white;
+          border: none;
+          padding: 0.4rem 0.8rem;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 0.8rem;
+
+          &:hover:not(:disabled) {
+            background: #0056b3;
+          }
+
+          &:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+          }
+        }
+
+        .clear-all-btn {
+          background: #dc3545;
+          color: white;
+          border: none;
+          padding: 0.4rem 0.8rem;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 0.8rem;
+
+          &:hover {
+            background: #c82333;
+          }
         }
       }
     }
@@ -189,6 +214,114 @@
               }
             }
           }
+        }
+      }
+    }
+  }
+
+  .text-editor-section {
+    background: white;
+    border-radius: 6px;
+    padding: 1rem;
+    border: 1px solid #dee2e6;
+
+    .editor-help {
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 4px;
+      border: 1px solid #e9ecef;
+
+      h4 {
+        margin: 0 0 0.5rem 0;
+        color: #495057;
+        font-size: 1rem;
+      }
+
+      p {
+        margin: 0.5rem 0;
+        color: #6c757d;
+        font-size: 0.9rem;
+      }
+
+      code {
+        background: #e9ecef;
+        padding: 0.2rem 0.4rem;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        color: #495057;
+        font-size: 0.85rem;
+      }
+    }
+
+    .dictionary-editor {
+      width: 100%;
+      padding: 1rem;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-family: 'Courier New', Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      margin-bottom: 1rem;
+
+      &:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+      }
+
+      &::placeholder {
+        color: #6c757d;
+        font-style: italic;
+      }
+    }
+
+    .edit-error {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 0.75rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      border: 1px solid #f5c6cb;
+      font-size: 0.9rem;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+
+      .save-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+
+        &:hover:not(:disabled) {
+          background: #218838;
+        }
+
+        &:disabled {
+          background: #6c757d;
+          cursor: not-allowed;
+        }
+      }
+
+      .cancel-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+
+        &:hover {
+          background: #5a6268;
         }
       }
     }

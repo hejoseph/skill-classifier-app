@@ -40,39 +40,94 @@
     <div class="dictionary-display">
       <div class="section-header">
         <h3>Current Dictionary ({{ getDictionaryEntries().length }} entries)</h3>
-        <button (click)="clearDictionary()" class="clear-all-btn">Clear All</button>
+        <div class="header-actions">
+          <button 
+            (click)="toggleEditMode()" 
+            [disabled]="isLoading()"
+            class="edit-mode-btn">
+            @if (isEditMode()) {
+              💾 Save Changes
+            } @else {
+              ✏️ Edit as Text
+            }
+          </button>
+          @if (!isEditMode()) {
+            <button (click)="clearDictionary()" class="clear-all-btn">🗑️ Clear All</button>
+          }
+        </div>
       </div>
 
-      <div class="categories-view">
-        @for (group of getCategoryGroups(); track group.category) {
-          <div class="category-group">
-            <div class="category-header">
-              <h4 class="category-title">{{ group.category }}</h4>
-              <button 
-                (click)="removeCategory(group.category)"
-                class="remove-category-btn"
-                [disabled]="isLoading()"
-                title="Delete entire category">
-                🗑️ Delete Category
-              </button>
-            </div>
-            <div class="skills-in-category">
-              @for (skill of group.skills; track skill) {
-                <div class="skill-entry">
-                  <span class="skill-name">{{ skill }}</span>
-                  <button 
-                    (click)="removeFromDictionary(skill)"
-                    class="remove-btn"
-                    [disabled]="isLoading()"
-                    title="Remove this skill">
-                    ❌
-                  </button>
-                </div>
-              }
-            </div>
+      @if (isEditMode()) {
+        <div class="text-editor-section">
+          <div class="editor-help">
+            <h4>📝 Text Editor Mode</h4>
+            <p>Edit your dictionary using this format:</p>
+            <code>Category: skill1, skill2, skill3</code>
+            <p>Each category on a new line. Skills separated by commas.</p>
           </div>
-        }
-      </div>
+          
+          <textarea 
+            [value]="editText()"
+            (input)="editText.set($any($event.target).value)"
+            class="dictionary-editor"
+            rows="12"
+            placeholder="Backend: Java, Python, SQL
+Frontend: React, Angular, Vue
+Database: MySQL, PostgreSQL">
+          </textarea>
+          
+          @if (editError()) {
+            <div class="edit-error">
+              ❌ {{ editError() }}
+            </div>
+          }
+          
+          <div class="editor-actions">
+            <button 
+              (click)="toggleEditMode()" 
+              [disabled]="isLoading()"
+              class="save-btn">
+              💾 Save Changes
+            </button>
+            <button 
+              (click)="cancelEdit()" 
+              class="cancel-btn">
+              ❌ Cancel
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="categories-view">
+          @for (group of getCategoryGroups(); track group.category) {
+            <div class="category-group">
+              <div class="category-header">
+                <h4 class="category-title">{{ group.category }}</h4>
+                <button 
+                  (click)="removeCategory(group.category)"
+                  class="remove-category-btn"
+                  [disabled]="isLoading()"
+                  title="Delete entire category">
+                  🗑️ Delete Category
+                </button>
+              </div>
+              <div class="skills-in-category">
+                @for (skill of group.skills; track skill) {
+                  <div class="skill-entry">
+                    <span class="skill-name">{{ skill }}</span>
+                    <button 
+                      (click)="removeFromDictionary(skill)"
+                      class="remove-btn"
+                      [disabled]="isLoading()"
+                      title="Remove this skill">
+                      ❌
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
     </div>
   } @else {
     <div class="empty-state">
