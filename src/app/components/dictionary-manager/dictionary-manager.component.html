@@ -10,7 +10,7 @@
       <input 
         type="text" 
         [value]="newSkill()"
-        (input)="newSkill.set($any($event.target).value)"
+        (input)="newSkill.set($any($event.target).value); clearAddError()"
         placeholder="Skill name (e.g., Java)"
         class="skill-input">
       
@@ -19,7 +19,7 @@
       <input 
         type="text" 
         [value]="newCategory()"
-        (input)="newCategory.set($any($event.target).value)"
+        (input)="newCategory.set($any($event.target).value); clearAddError()"
         placeholder="Category (e.g., Backend)"
         class="category-input">
       
@@ -34,6 +34,12 @@
         }
       </button>
     </div>
+    
+    @if (addError()) {
+      <div class="add-error">
+        ❌ {{ addError() }}
+      </div>
+    }
   </div>
 
   @if (getDictionaryEntries().length > 0) {

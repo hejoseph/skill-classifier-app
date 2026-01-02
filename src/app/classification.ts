@@ -27,18 +27,41 @@ export class Classification {
 
   async addToDictionary(skill: string, category: string) {
     const current = this.dictionary();
+    const trimmedSkill = skill.trim();
+    const formattedCategory = this.formatCategoryName(category.trim());
+    
+    // Check if skill already exists (case-insensitive)
+    const existingEntry = Object.entries(current).find(([dictSkill]) => 
+      dictSkill.toLowerCase() === trimmedSkill.toLowerCase()
+    );
+    
+    if (existingEntry) {
+      throw new Error(`Skill "${trimmedSkill}" already exists in category "${existingEntry[1]}"`);
+    }
+    
     const updated = {
       ...current,
-      [skill.toLowerCase().trim()]: category
+      [trimmedSkill]: formattedCategory
     };
     this.dictionary.set(updated);
     await this.saveDictionaryToStorage();
   }
 
+  private formatCategoryName(category: string): string {
+    return category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
+  }
+
   async removeFromDictionary(skill: string) {
     const current = this.dictionary();
     const updated = { ...current };
-    delete updated[skill.toLowerCase().trim()];
+    const trimmedSkill = skill.trim();
+    
+    // Find the exact key (case-sensitive for removal)
+    const exactKey = Object.keys(current).find(key => key === trimmedSkill);
+    if (exactKey) {
+      delete updated[exactKey];
+    }
+    
     this.dictionary.set(updated);
     await this.saveDictionaryToStorage();
   }
@@ -61,16 +84,20 @@ export class Classification {
     const uncategorized: string[] = [];
 
     skills.forEach(skill => {
-      const skillLower = skill.toLowerCase().trim();
-      const category = dictionary[skillLower];
+      const trimmedSkill = skill.trim();
+      // Find category by case-insensitive matching
+      const matchedEntry = Object.entries(dictionary).find(([dictSkill]) => 
+        dictSkill.toLowerCase() === trimmedSkill.toLowerCase()
+      );
       
-      if (category) {
+      if (matchedEntry) {
+        const category = matchedEntry[1];
         if (!categorized[category]) {
           categorized[category] = [];
         }
-        categorized[category].push(skill);
+        categorized[category].push(trimmedSkill);
       } else {
-        uncategorized.push(skill);
+        uncategorized.push(trimmedSkill);
       }
     });
 
@@ -86,7 +113,7 @@ export class Classification {
     const current = this.dictionary();
     const updated: ClassificationDictionary = {};
     
-    // Keep only skills that don't belong to the category being removed
+    // Keep only skills that don't belong to the category being removed (case-insensitive comparison)
     Object.entries(current).forEach(([skill, category]) => {
       if (category.toLowerCase() !== categoryToRemove.toLowerCase()) {
         updated[skill] = category;

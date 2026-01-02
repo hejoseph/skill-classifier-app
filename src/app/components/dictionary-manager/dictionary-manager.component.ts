@@ -17,6 +17,7 @@ export class DictionaryManagerComponent {
   isEditMode = signal(false);
   editText = signal('');
   editError = signal('');
+  addError = signal('');
 
   constructor(private classification: Classification) {}
 
@@ -35,10 +36,13 @@ export class DictionaryManagerComponent {
     
     if (skill && category) {
       this.isLoading.set(true);
+      this.addError.set('');
       try {
         await this.classification.addToDictionary(skill, category);
         this.newSkill.set('');
         this.newCategory.set('');
+      } catch (error) {
+        this.addError.set(error instanceof Error ? error.message : 'Failed to add skill');
       } finally {
         this.isLoading.set(false);
       }
@@ -159,10 +163,17 @@ export class DictionaryManagerComponent {
       
       // Add each skill to dictionary
       skills.forEach(skill => {
-        if (dictionary[skill.toLowerCase()]) {
-          throw new Error(`Line ${i + 1}: Skill "${skill}" is already defined in category "${dictionary[skill.toLowerCase()]}"`);
+        // Check for duplicates using case-insensitive comparison
+        const existingEntry = Object.entries(dictionary).find(([dictSkill]) => 
+          dictSkill.toLowerCase() === skill.toLowerCase()
+        );
+        
+        if (existingEntry) {
+          throw new Error(`Line ${i + 1}: Skill "${skill}" is already defined in category "${existingEntry[1]}"`);
         }
-        dictionary[skill.toLowerCase()] = category;
+        
+        // Store with original case for skill, formatted case for category
+        dictionary[skill] = this.formatCategoryName(category);
       });
     }
     
@@ -172,5 +183,13 @@ export class DictionaryManagerComponent {
   cancelEdit() {
     this.isEditMode.set(false);
     this.editError.set('');
+  }
+
+  private formatCategoryName(category: string): string {
+    return category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
+  }
+
+  clearAddError() {
+    this.addError.set('');
   }
 }
