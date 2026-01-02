@@ -40,4 +40,42 @@ export class ClassificationResultsComponent {
     if (!this.result) return 0;
     return this.result.uncategorized.length;
   }
+
+  getCopyableText(): string {
+    if (!this.result) return '';
+    
+    const lines: string[] = [];
+    
+    // Add categorized skills - one line per category
+    Object.entries(this.result.categorized).forEach(([category, skills]) => {
+      const categoryName = this.capitalizeFirst(category);
+      const skillsList = skills.join(', ');
+      lines.push(`${categoryName}: ${skillsList}`);
+    });
+    
+    // Add uncategorized skills if any
+    if (this.result.uncategorized.length > 0) {
+      lines.push(`Uncategorized: ${this.result.uncategorized.join(', ')}`);
+    }
+    
+    return lines.join('\n');
+  }
+
+  async copyToClipboard(): Promise<void> {
+    const text = this.getCopyableText();
+    try {
+      await navigator.clipboard.writeText(text);
+      // Could add a toast notification here
+      console.log('Copied to clipboard successfully');
+    } catch (err) {
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      console.log('Copied to clipboard using fallback method');
+    }
+  }
 }

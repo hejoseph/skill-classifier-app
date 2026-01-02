@@ -45,6 +45,63 @@
       margin: 0 0 1rem 0;
       font-size: 1.2rem;
     }
+
+    h4 {
+      color: #495057;
+      margin: 0 0 0.5rem 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+  }
+
+  .copy-section {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+
+    .copyable-text {
+      background: white;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      font-family: 'Courier New', Consolas, monospace;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      max-height: 200px;
+      overflow-y: auto;
+
+      pre {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        color: #495057;
+      }
+    }
+
+    .copy-btn {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      &:hover {
+        background: #0056b3;
+      }
+
+      &:active {
+        background: #004085;
+        transform: translateY(1px);
+      }
+    }
   }
 
   .categorized-results {
