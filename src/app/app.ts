@@ -1,4 +1,5 @@
 import { Component, signal, OnInit } from '@angular/core';
+import { AppSettings } from './services/storage.service';
 
 @Component({
   selector: 'app-root',
@@ -9,6 +10,7 @@ import { Component, signal, OnInit } from '@angular/core';
 export class App implements OnInit {
   protected readonly title = signal('skill-classifier-app');
   protected readonly sidebarVisible = signal(true);
+  protected readonly settingsModalOpen = signal(false);
 
   ngOnInit(): void {
     // Load sidebar state from localStorage
@@ -28,5 +30,18 @@ export class App implements OnInit {
   onToolSelected(toolName: string): void {
     console.log(`Selected tool: ${toolName}`);
     // Tool selection logic can be expanded here
+  }
+
+  openSettings(): void {
+    this.settingsModalOpen.set(true);
+  }
+
+  closeSettings(): void {
+    this.settingsModalOpen.set(false);
+  }
+
+  onSettingsSaved(settings: AppSettings): void {
+    console.log('Settings saved:', settings);
+    // Handle settings update - could emit event or update service
   }
 }

@@ -7,6 +7,7 @@ import { TextInputComponent } from './components/text-input/text-input.component
 import { DictionaryManagerComponent } from './components/dictionary-manager/dictionary-manager.component';
 import { ClassificationResultsComponent } from './components/classification-results/classification-results.component';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
+import { SettingsModalComponent } from './components/settings-modal/settings-modal.component';
 
 @NgModule({
   declarations: [
@@ -18,7 +19,8 @@ import { SidebarComponent } from './components/sidebar/sidebar.component';
     FormsModule,
     TextInputComponent,
     DictionaryManagerComponent,
-    ClassificationResultsComponent
+    ClassificationResultsComponent,
+    SettingsModalComponent
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),
