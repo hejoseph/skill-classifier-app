@@ -1,5 +1,5 @@
 <div class="dictionary-container">
-  <h2>📚 Classification Dictionary</h2>
+  <h2>Classification Dictionary</h2>
   <p class="help-text">
     Define how skills should be categorized. Skills will be matched case-insensitively.
   </p>
@@ -25,9 +25,13 @@
       
       <button 
         (click)="addToDictionary()"
-        [disabled]="!newSkill().trim() || !newCategory().trim()"
+        [disabled]="!newSkill().trim() || !newCategory().trim() || isLoading()"
         class="add-btn">
-        ➕ Add
+        @if (isLoading()) {
+          Saving...
+        } @else {
+          Add
+        }
       </button>
     </div>
   </div>
@@ -36,7 +40,7 @@
     <div class="dictionary-display">
       <div class="section-header">
         <h3>Current Dictionary ({{ getDictionaryEntries().length }} entries)</h3>
-        <button (click)="clearDictionary()" class="clear-all-btn">🗑️ Clear All</button>
+        <button (click)="clearDictionary()" class="clear-all-btn">Clear All</button>
       </div>
 
       <div class="categories-view">
@@ -62,7 +66,7 @@
     </div>
   } @else {
     <div class="empty-state">
-      <p>🔍 No classifications defined yet. Add some skills and categories above.</p>
+      <p>No classifications defined yet. Add some skills and categories above.</p>
     </div>
   }
 </div>

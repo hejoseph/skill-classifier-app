@@ -13,6 +13,7 @@ import { Classification } from '../../classification';
 export class DictionaryManagerComponent {
   newSkill = signal('');
   newCategory = signal('');
+  isLoading = signal(false);
 
   constructor(private classification: Classification) {}
 
@@ -25,23 +26,28 @@ export class DictionaryManagerComponent {
     return Object.entries(dict).map(([skill, category]) => ({ skill, category }));
   }
 
-  addToDictionary() {
+  async addToDictionary() {
     const skill = this.newSkill().trim();
     const category = this.newCategory().trim();
     
     if (skill && category) {
-      this.classification.addToDictionary(skill, category);
-      this.newSkill.set('');
-      this.newCategory.set('');
+      this.isLoading.set(true);
+      try {
+        await this.classification.addToDictionary(skill, category);
+        this.newSkill.set('');
+        this.newCategory.set('');
+      } finally {
+        this.isLoading.set(false);
+      }
     }
   }
 
-  removeFromDictionary(skill: string) {
-    this.classification.removeFromDictionary(skill);
+  async removeFromDictionary(skill: string) {
+    await this.classification.removeFromDictionary(skill);
   }
 
-  clearDictionary() {
-    this.classification.clearDictionary();
+  async clearDictionary() {
+    await this.classification.clearDictionary();
   }
 
   getCategoryGroups() {
