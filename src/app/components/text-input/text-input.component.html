@@ -1,2 +1,51 @@
-<textarea placeholder="Collez le texte à analyser ici..."></textarea>
-<button>Analyser</button>
+<div class="text-input-container">
+  <div class="skills-section">
+    <h2>📝 Enter Your Skills</h2>
+    <p class="help-text">
+      Enter skills separated by commas (,), semicolons (;), or on separate lines
+    </p>
+    
+    <div class="input-group">
+      <textarea 
+        [value]="skillsInput()"
+        (input)="onSkillsChange($any($event.target).value)"
+        placeholder="Example:
+Java, Python, JavaScript
+React; Angular; Vue
+SQL
+Docker"
+        class="skills-textarea"
+        rows="8">
+      </textarea>
+      
+      <div class="button-group">
+        <button 
+          (click)="classifySkills()" 
+          [disabled]="parsedSkills().length === 0"
+          class="classify-btn">
+          🎯 Classify Skills
+        </button>
+        <button 
+          (click)="clearSkills()" 
+          class="clear-btn">
+          🗑️ Clear
+        </button>
+      </div>
+    </div>
+    
+    @if (parsedSkills().length > 0) {
+      <div class="parsed-preview">
+        <h3>Detected Skills ({{ parsedSkills().length }})</h3>
+        <div class="skills-chips">
+          @for (skill of parsedSkills(); track skill) {
+            <span class="skill-chip">{{ skill }}</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (showResults()) {
+    <app-classification-results [result]="getClassificationResult()"></app-classification-results>
+  }
+</div>

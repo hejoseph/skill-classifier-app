@@ -1,0 +1,56 @@
+<div class="results-container">
+  <h2>🎯 Classification Results</h2>
+  
+  @if (hasResults()) {
+    <div class="results-summary">
+      <div class="summary-stats">
+        <div class="stat-item">
+          <span class="stat-number">{{ getCategorizedCount() }}</span>
+          <span class="stat-label">Categorized</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ getUncategorizedCount() }}</span>
+          <span class="stat-label">Uncategorized</span>
+        </div>
+      </div>
+    </div>
+
+    @if (getFormattedCategorized().length > 0) {
+      <div class="categorized-section">
+        <h3>✅ Categorized Skills</h3>
+        <div class="categorized-results">
+          @for (item of getFormattedCategorized(); track item.category) {
+            <div class="category-result">
+              <div class="category-header">
+                <span class="category-name">{{ item.category }}</span>
+                <span class="skill-count">({{ item.count }})</span>
+              </div>
+              <div class="category-skills">{{ item.skills }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (result.uncategorized.length > 0) {
+      <div class="uncategorized-section">
+        <h3>❓ Uncategorized Skills</h3>
+        <p class="uncategorized-help">
+          These skills are not defined in your classification dictionary. 
+          Add them to the dictionary above to categorize them.
+        </p>
+        <div class="uncategorized-results">
+          <div class="uncategorized-skills">
+            @for (skill of result.uncategorized; track skill) {
+              <span class="uncategorized-skill">{{ skill }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="no-results">
+      <p>No skills to classify. Enter some skills above to see results.</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,68 @@
+<div class="dictionary-container">
+  <h2>📚 Classification Dictionary</h2>
+  <p class="help-text">
+    Define how skills should be categorized. Skills will be matched case-insensitively.
+  </p>
+
+  <div class="add-entry-section">
+    <h3>Add New Classification</h3>
+    <div class="input-row">
+      <input 
+        type="text" 
+        [value]="newSkill()"
+        (input)="newSkill.set($any($event.target).value)"
+        placeholder="Skill name (e.g., Java)"
+        class="skill-input">
+      
+      <span class="arrow">→</span>
+      
+      <input 
+        type="text" 
+        [value]="newCategory()"
+        (input)="newCategory.set($any($event.target).value)"
+        placeholder="Category (e.g., Backend)"
+        class="category-input">
+      
+      <button 
+        (click)="addToDictionary()"
+        [disabled]="!newSkill().trim() || !newCategory().trim()"
+        class="add-btn">
+        ➕ Add
+      </button>
+    </div>
+  </div>
+
+  @if (getDictionaryEntries().length > 0) {
+    <div class="dictionary-display">
+      <div class="section-header">
+        <h3>Current Dictionary ({{ getDictionaryEntries().length }} entries)</h3>
+        <button (click)="clearDictionary()" class="clear-all-btn">🗑️ Clear All</button>
+      </div>
+
+      <div class="categories-view">
+        @for (group of getCategoryGroups(); track group.category) {
+          <div class="category-group">
+            <h4 class="category-title">{{ group.category }}</h4>
+            <div class="skills-in-category">
+              @for (skill of group.skills; track skill) {
+                <div class="skill-entry">
+                  <span class="skill-name">{{ skill }}</span>
+                  <button 
+                    (click)="removeFromDictionary(skill)"
+                    class="remove-btn"
+                    title="Remove this skill">
+                    ❌
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <p>🔍 No classifications defined yet. Add some skills and categories above.</p>
+    </div>
+  }
+</div>

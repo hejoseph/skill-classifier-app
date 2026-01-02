@@ -1,0 +1,113 @@
+.text-input-container {
+  .skills-section {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1.5rem;
+
+    h2 {
+      color: #495057;
+      margin: 0 0 0.5rem 0;
+      font-size: 1.5rem;
+    }
+
+    .help-text {
+      color: #6c757d;
+      margin: 0 0 1.5rem 0;
+      font-size: 0.9rem;
+    }
+
+    .input-group {
+      .skills-textarea {
+        width: 100%;
+        padding: 1rem;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        resize: vertical;
+        min-height: 200px;
+
+        &:focus {
+          outline: none;
+          border-color: #007bff;
+          box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        &::placeholder {
+          color: #6c757d;
+        }
+      }
+
+      .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+
+        .classify-btn {
+          background: #007bff;
+          color: white;
+          border: none;
+          padding: 0.75rem 1.5rem;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 1rem;
+          font-weight: 500;
+
+          &:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+          }
+
+          &:hover:not(:disabled) {
+            background: #0056b3;
+          }
+        }
+
+        .clear-btn {
+          background: #6c757d;
+          color: white;
+          border: none;
+          padding: 0.75rem 1.5rem;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 1rem;
+
+          &:hover {
+            background: #5a6268;
+          }
+        }
+      }
+    }
+
+    .parsed-preview {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: white;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+
+      h3 {
+        margin: 0 0 1rem 0;
+        color: #495057;
+        font-size: 1.1rem;
+      }
+
+      .skills-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+
+        .skill-chip {
+          background: #e7f3ff;
+          color: #0056b3;
+          padding: 0.3rem 0.8rem;
+          border-radius: 20px;
+          font-size: 0.85rem;
+          border: 1px solid #b3d7ff;
+        }
+      }
+    }
+  }
+}
