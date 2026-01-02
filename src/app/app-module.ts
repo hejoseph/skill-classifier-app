@@ -6,10 +6,12 @@ import { App } from './app';
 import { TextInputComponent } from './components/text-input/text-input.component';
 import { DictionaryManagerComponent } from './components/dictionary-manager/dictionary-manager.component';
 import { ClassificationResultsComponent } from './components/classification-results/classification-results.component';
+import { SidebarComponent } from './components/sidebar/sidebar.component';
 
 @NgModule({
   declarations: [
-    App
+    App,
+    SidebarComponent
   ],
   imports: [
     BrowserModule,

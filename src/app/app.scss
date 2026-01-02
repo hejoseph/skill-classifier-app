@@ -1,15 +1,94 @@
 .app-container {
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
   background: #ffffff;
+  position: relative;
+
+  &.sidebar-open {
+    .main-wrapper {
+      margin-left: 250px;
+    }
+  }
+
+  .main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.3s ease;
+    position: relative;
+  }
+
+  .sidebar-toggle {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1001;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 12px;
+    width: 50px;
+    height: 50px;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .hamburger-icon {
+      width: 20px;
+      height: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+
+      span {
+        display: block;
+        height: 2px;
+        width: 100%;
+        background-color: white;
+        border-radius: 1px;
+        transition: all 0.3s ease;
+        transform-origin: center;
+      }
+
+      &.open {
+        span:nth-child(1) {
+          transform: translateY(7px) rotate(45deg);
+        }
+        
+        span:nth-child(2) {
+          opacity: 0;
+        }
+        
+        span:nth-child(3) {
+          transform: translateY(-7px) rotate(-45deg);
+        }
+      }
+    }
+  }
+
+  &.sidebar-open .sidebar-toggle {
+    left: 270px;
+  }
 
   .app-header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    padding: 2rem;
+    padding: 2rem 2rem 2rem 4rem;
     text-align: center;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+    @media (max-width: 768px) {
+      padding: 2rem;
+    }
 
     h1 {
       margin: 0 0 0.5rem 0;
@@ -70,6 +149,57 @@
 
     p {
       margin: 0;
+    }
+  }
+}
+
+// Mobile responsive styles
+@media (max-width: 768px) {
+  .app-container {
+    &.sidebar-open {
+      .main-wrapper {
+        margin-left: 0;
+      }
+      
+      app-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        z-index: 1002;
+      }
+    }
+    
+    .sidebar-toggle {
+      top: 15px;
+      left: 15px;
+      width: 45px;
+      height: 45px;
+      
+      .hamburger-icon {
+        width: 18px;
+        height: 14px;
+        
+        span {
+          height: 2px;
+        }
+        
+        &.open {
+          span:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+          }
+          
+          span:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
+          }
+        }
+      }
+    }
+    
+    &.sidebar-open .sidebar-toggle {
+      left: 15px;
+      background: rgba(102, 126, 234, 0.9);
     }
   }
 }
