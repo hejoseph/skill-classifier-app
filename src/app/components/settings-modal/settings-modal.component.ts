@@ -48,34 +48,60 @@ export class SettingsModalComponent implements OnChanges {
   ) {}
 
   async ngOnChanges(changes: SimpleChanges) {
+    console.log('🔄 ngOnChanges called:', changes);
     // Load settings whenever the modal is opened
-    if (changes['isOpen'] && changes['isOpen'].currentValue === true) {
-      await this.loadSettings();
+    if (changes['isOpen']) {
+      const isOpenChange = changes['isOpen'];
+      console.log('📂 Modal open state changed:', {
+        previousValue: isOpenChange.previousValue,
+        currentValue: isOpenChange.currentValue,
+        firstChange: isOpenChange.firstChange
+      });
+      
+      if (isOpenChange.currentValue === true) {
+        console.log('🔧 Loading settings because modal opened...');
+        // Clear any previous test results when reopening
+        this.testResult.set(null);
+        await this.loadSettings();
+      }
     }
   }
 
   async loadSettings() {
     try {
+      console.log('📥 Loading settings from storage...');
       const settings = await this.storageService.loadSettings();
+      console.log('📋 Loaded settings:', settings);
+      
       this.apiKey.set(settings.openRouterApiKey || '');
       
       const modelValue = settings.preferredModel || 'openai/gpt-3.5-turbo';
+      console.log('🤖 Model value from storage:', modelValue);
       
       // Check if the loaded model is in our predefined list
       const isKnownModel = this.availableModels.some(model => model.value === modelValue);
+      console.log('🔍 Is known model?', isKnownModel);
       
       if (isKnownModel) {
+        console.log('✅ Setting known model:', modelValue);
         this.preferredModel.set(modelValue);
         this.isCustomModel.set(false);
         this.customModelName.set('');
       } else {
         // It's a custom model
+        console.log('🔧 Setting custom model:', modelValue);
         this.preferredModel.set('custom');
         this.isCustomModel.set(true);
         this.customModelName.set(modelValue);
       }
       
       this.autoClassify.set(settings.autoClassify || false);
+      
+      console.log('📊 Final component state:', {
+        preferredModel: this.preferredModel(),
+        isCustomModel: this.isCustomModel(),
+        customModelName: this.customModelName()
+      });
     } catch (error) {
       console.error('Failed to load settings:', error);
     }
